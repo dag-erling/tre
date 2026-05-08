@@ -25,3 +25,5 @@ AC_CONFIG_AUX_DIR = utils
 
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = tre.pc
+
+DISTCLEANFILES = VERSION
