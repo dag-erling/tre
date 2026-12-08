@@ -216,6 +216,26 @@ tre_neg_char_classes_match(tre_ctype_t *classes, tre_cint_t wc, int icase)
   return 0; /* No match. */
 }
 
+inline static int
+tre_char_in_trans(tre_char_t ch, tre_tnfa_transition_t *trans)
+{
+  /* Special case for <period> */
+  if (trans->code_min == 0 && trans->code_max == TRE_CHAR_MAX)
+    return 1;
+
+  /* There is no direct portable way to query the collation order of two
+     characters.  However, we can place each in its own string and use
+     either strcoll() or wcscoll() to compare the strings. */
+  tre_char_t s[2] = { ch };
+  tre_char_t smin[2] = { trans->code_min };
+  tre_char_t smax[2] = { trans->code_max };
+#ifdef TRE_WCHAR
+  return wcscoll(smin, s) <= 0 && wcscoll(s, smax) <= 0;
+#else
+  return strcoll(smin, s) <= 0 && strcoll(s, smax) <= 0;
+#endif
+}
+
 #endif /* TRE_MATCH_UTILS_H */
 
 /* EOF */

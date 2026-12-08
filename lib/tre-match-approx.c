@@ -688,8 +688,7 @@ tre_tnfa_run_approx(const tre_tnfa_t *tnfa, const void *string, ssize_t len,
 	      cost0 = reach[id].costs[0][TRE_M_COST];
 	      err = 0;
 
-	      if (trans->code_min > (tre_cint_t)prev_c
-		  || trans->code_max < (tre_cint_t)prev_c)
+	      if (!tre_char_in_trans(prev_c, trans))
 		{
 		  /* Handle substitutes.  The required character was not in
 		     the string, so match it in place of whatever was supposed

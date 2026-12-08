@@ -259,6 +259,7 @@ tre_parse_bracket_items(tre_parse_ctx_t *ctx, int negate,
 			int *items_size)
 {
   const tre_char_t *re = ctx->re;
+  tre_char_t smin[2], smax[2];
   reg_errcode_t status;
   tre_ctype_t class = (tre_ctype_t)0;
   tre_cint_t min = 0, max = 0;
@@ -281,17 +282,22 @@ tre_parse_bracket_items(tre_parse_ctx_t *ctx, int negate,
 	  break;
 	}
       class = (tre_ctype_t)0;
-      if (re + 2 < ctx->re_end
-	  && *(re + 1) == CHAR_MINUS && *(re + 2) != CHAR_RBRACKET)
+      if (re + 2 < ctx->re_end &&
+	  *(re + 1) == CHAR_MINUS && *(re + 2) != CHAR_RBRACKET)
 	{
 	  DPRINT(("tre_parse_bracket:  range: '%.*" STRF "'\n", REST(re)));
-	  min = *re;
-	  max = *(re + 2);
-	  re += 3;
-	  /* XXX - Should use collation order instead of encoding values
-	     in character ranges. */
-	  if (min > max)
+	  min = smin[0] = *re;
+	  smin[1] = 0;
+	  max = smax[0] = *(re + 2);
+	  smax[1] = 0;
+#ifdef TRE_WCHAR
+	  if (wcscoll(smin, smax) > 0)
 	    return REG_ERANGE;
+#else
+	  if (strcoll(smin, smax) > 0)
+	    return REG_ERANGE;
+#endif
+	  re += 3;
 	}
       else if (re + 1 < ctx->re_end
 	       && *re == CHAR_LBRACKET && *(re + 1) == CHAR_PERIOD)

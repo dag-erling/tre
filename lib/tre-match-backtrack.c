@@ -560,8 +560,7 @@ tre_tnfa_run_backtrack(const tre_tnfa_t *tnfa, const void *string,
 		  trans_i->code_min, trans_i->code_max,
 		  trans_i->code_min, trans_i->code_max,
 		  trans_i->assertions, trans_i->state_id));
-	  if (trans_i->code_min <= (tre_cint_t)prev_c
-	      && trans_i->code_max >= (tre_cint_t)prev_c)
+	  if (tre_char_in_trans(prev_c, trans_i))
 	    {
 	      if (trans_i->assertions
 		  && (CHECK_ASSERTIONS(trans_i->assertions)
