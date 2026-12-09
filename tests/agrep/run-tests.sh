@@ -69,7 +69,7 @@ EOF
       # the Almquist shells don't have an easy way to determine the
       # version of the running instance.
       set -f
-      $agrep $extra $arg $input >> $out
+      env -i $agrep $extra $arg $input >> $out
       status=$?
       set +f
       set -e
@@ -87,7 +87,7 @@ agrep $extra $arg < $input
 EOF
       set +e
       set -f
-      $agrep $extra $arg < $input >> $out
+      env -i $agrep $extra $arg < $input >> $out
       status=$?
       set +f
       set -e
@@ -108,7 +108,7 @@ EOF
       mv $out.tmp $out
       ;;
   esac
-  if diff $ok $out; then
+  if diff -u $ok $out; then
     num_ok=`expr $num_ok + 1`
   else
     echo "FAILED (see above)"
