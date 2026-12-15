@@ -64,6 +64,38 @@ jobs:
       with:
         name: tre-ubuntu-logs
         path: ./**/*.log
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-latest
+    steps:
+    - name: Prepare
+      uses: vmactions/freebsd-vm@v1
+      with:
+        cache-after-prepare: true
+        prepare: |
+          pkg install -y autoconf automake gettext-tools gmake libtool
+    - name: Check out
+      uses: actions/checkout@v7
+    - name: Configure
+      shell: freebsd {0}
+      run: |
+        ./utils/autogen.sh
+        ./configure --enable-debug
+    - name: Build
+      shell: freebsd {0}
+      run: gmake
+    - name: Run tests
+      shell: freebsd {0}
+      run: gmake check
+    - name: Run distribution tests
+      shell: freebsd {0}
+      run: gmake distcheck
+    - name: Upload logs
+      if: ${{ failure() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: tre-freebsd-logs
+        path: ./**/*.log
   macos:
     name: macOS
     runs-on: macos-latest
